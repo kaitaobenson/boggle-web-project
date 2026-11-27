@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+
+{% block head %}
+{% endblock %}
+
+
+{% block body %}
+    <h1>Your Decks:</h1> <br>
+
+    <div>
+        {% for deck in all_decks %}
+            <a href="{{ url_for('deck_page', deck_id=deck.id) }}">{{ deck.name }}</a> <br>
+        {% endfor %}
+    </div>
+
+    <br>
+
+    <h1>Add Deck</h1> <br>
+    
+    <form action="{{ url_for('new_deck') }}" method="POST">
+        <button type="submit">+ New Deck</button>
+    </form>
+    
+{% endblock %}

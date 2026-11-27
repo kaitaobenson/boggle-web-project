@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block head %}
+
+{% endblock %}
+
+{% block body %}
+
+    <a href="{{ url_for('my_decks') }}">Back to your decks</a>
+
+    <label for="deck-name">Deck Name:</label><br>
+    <input 
+        class="auto-save"
+        id="deck-name"
+        type="text"
+        value="{{ deck.name }}"
+        data-deck-id="{{ deck.id }}"
+        data-field="name"
+    ><br>
+
+    <label for="deck-description">Description:</label><br>
+    <textarea 
+        class="auto-save"
+        id="deck-description" 
+        rows="4" cols="10" 
+        data-deck-id="{{ deck.id }}"
+        data-field="description"
+    >
+        {{ deck.description or "" }}
+    </textarea> <br>
+    
+    <p>Create cards here...</p>
+    <br>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='javascript/deck.js')}}"></script>
+{% endblock %}
