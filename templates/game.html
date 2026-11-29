@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <div id="game-container" data-game-session-id="{{ game_session.id }}">
+{% endblock %}
+
+{% block body %}
+
+
+
+    <a href="{{ url_for('index') }}">Back to home</a>
+
+    <p>Swaps Remaining:</p> <br>
+    <p id="swaps-remaining">{{ 3 - game_session.swaps_used }}</p> <br>
+
+    <div class="swap-pool" id="swap-pool">
+        {% set swap_pool = game_session.current_swap_pool_data %}
+        {% for i in range(swap_pool | length) %}
+            <div class="game-tile" data-index="{{ i }}">
+                {{ swap_pool[i] }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="game-board" id="game-board"> 
+        {% set board = game_session.current_board_data %}
+        {% for y in range(board | length) %}
+            {% for x in range(board[y] | length) %}
+                <div class="game-tile" data-x="{{ x }}" data-y="{{ y }}">
+                    {{ board[y][x] }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <button class="swap-button" id="swap-button">
+        Swap!
+    </button>
+
+    <p>Type in words...</p> <br>
+    <input id="word-input" type="text">
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='javascript/game.js')}}"></script>
+{% endblock %}

@@ -10,5 +10,3 @@ class User(Base):
     username = Column(String, nullable=False, unique=True)
     email = Column(String, nullable=False)
     password_hash = Column(String)
-
-    decks = relationship("Deck", back_populates="user")

@@ -4,3 +4,55 @@ body {
     color: black;
     background: cadetblue;
 }
+
+.swap-pool {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 8px;
+    width: min(90vw, 90px);
+    aspect-ratio: 1;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: min(90vw, 500px);
+    aspect-ratio: 1;
+}
+
+.game-tile,
+.swap-tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #e8e8e8;
+    border-radius: 10px;
+
+    font-size: 2rem;
+    font-weight: bold;
+
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: 0.15s;
+}
+
+
+.game-tile.selected {
+    border-color: #3b82f6;
+    background: #dbeafe;
+}
+
+.swap-tile:hover {
+    background: #dbeafe;
+}
+
+.game-tile:disabled,
+.swap-tile:disabled {
+    cursor: default;
+}
+
+.game-tile.highlighted {
+    background: #FF0000
+}
