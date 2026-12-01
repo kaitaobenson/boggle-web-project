@@ -1,4 +1,4 @@
-from ..board import Board
+from .board import Board
 
 board1 = Board([
     ["C", "A", "T", "X", "X"],

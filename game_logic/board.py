@@ -3,7 +3,7 @@ import json
 import random
 from copy import deepcopy
 
-FREQUENCY_FILE = Path(__file__).parent / "letter_frequencies.json"
+FREQUENCY_FILE = Path(__file__).parent / "board_creation_freq.json"
 with open(FREQUENCY_FILE, "r") as file:
     LETTER_FREQUENCIES = json.load(file)
 
