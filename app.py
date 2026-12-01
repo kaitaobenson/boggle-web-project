@@ -4,7 +4,7 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from database.connection import engine, SessionLocal
 from database.seed1 import apply_seed
 
-from game import Board, Dictionary
+from game_logic import Board, Dictionary
 
 from models import *
 from models.base import Base

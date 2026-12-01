@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from models import Game, GameSession
 from repositories.user import *
 from datetime import datetime, date
-from game import Board
+from game_logic import Board
 from copy import deepcopy
 
 class GameRepository:

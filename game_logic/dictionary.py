@@ -1,6 +1,9 @@
 from pathlib import Path
 
-WORDS_FILE = Path(__file__).parent / "letter_frequencies.json"
+# Word and frequency lists are from https://github.com/BartMassey/wordlists/tree/main
+# Using Enable2k word list 
+
+WORDS_FILE = Path(__file__).parent / "word_list.txt"
 
 class Dictionary:
     words: set[str] = set()
