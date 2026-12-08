@@ -57,7 +57,7 @@ class Board:
     @classmethod
     def from_game_session(cls, game_session) -> Board:
         return cls(
-            game_session.board_size,
+            game_session.daily_game.board_size,
             deepcopy(game_session.current_board),
             deepcopy(game_session.current_swap_pool),
         )
@@ -101,6 +101,8 @@ class Board:
         return True
 
     def find_word_path(self, word: str) -> list[tuple[int, int]] | None:
+        word = word.strip().lower()
+
         for y in range(len(self.board)):
             for x in range(len(self.board[y])):
                 letter: str = self.get_tile(x, y)

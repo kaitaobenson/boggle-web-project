@@ -1,16 +1,14 @@
-# Import the module
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 
 from database.connection import engine, SessionLocal
-from database.seed1 import apply_seed
 
-from game_logic import Board, Dictionary
+from game_logic import Board, Dictionary, DictionaryQueryResult
 
 from models import *
 from models.base import Base
 
 from copy import deepcopy
-from repositories import UserRepository, GameRepository
+from repositories import UserRepository, DailyGameRepository, GameSessionRepository
 
 def create_app():
     app = Flask(__name__)
@@ -34,13 +32,18 @@ def create_app():
     @app.route("/game")
     def game():
         with SessionLocal() as db_session:
-            daily_game: Game = GameRepository.get_or_create_daily_game(db_session)
-            game_session: GameSession = GameRepository.get_or_create_game_session(db_session, session["user_id"], daily_game)
-        
-            return render_template(
-                "game.html",
-                game_session=game_session
+            daily_game: DailyGame = DailyGameRepository.get_or_create_daily_game(db_session)
+            game_session: GameSession = GameSessionRepository.get_or_create_game_session(
+                db_session, session["user_id"], daily_game
             )
+
+            # Pass as a dict so json can use it
+            game_session_data: dict = GameSessionRepository.to_dict(game_session)
+        
+        return render_template(
+            "game.html",
+            game_session=game_session_data
+        )
 
     @app.route("/make-swap", methods=["POST"])
     def make_swap():
@@ -52,8 +55,10 @@ def create_app():
         pool_index = data.get("pool_index")
 
         with SessionLocal() as db_session:
-            game_session: GameSession = db_session.get(GameSession, game_session_id)
-            
+            game_session: GameSession = GameSessionRepository.get_game_session(
+                db_session, game_session_id
+            )
+
             if not game_session:
                 return jsonify({"error" : "Game session not found"}), 404
 
@@ -100,11 +105,10 @@ def create_app():
         game_session_id: int = data["game_session_id"]
         word: str = data["word"]
 
-        print("WORD:", word)
-        print("SESSION ID: ", game_session_id)
-
         with SessionLocal() as db_session:
-            game_session: GameSession = GameRepository.get_game_session(db_session, game_session_id)
+            game_session: GameSession = GameSessionRepository.get_game_session(
+                db_session, game_session_id
+            )
 
             if game_session is None:
                 print("SESSION NOT FOUND")
@@ -112,14 +116,10 @@ def create_app():
 
             board: Board = Board.from_game_session(game_session)
 
-            print("BOARD DATA: ", board.board_data)
-            valid: bool = board.is_word_valid(word)
+            dict_query_result: DictionaryQueryResult = Dictionary.query_word(word)
             path: list[tuple] = board.find_word_path(word)
 
-            print("VALID: ", valid)
-            print("PATH: ", path)
-
-            return jsonify({"valid" : valid, "path" : path})
+            return jsonify({"valid" : dict_query_result.valid, "path" : path})
 
     return app
 

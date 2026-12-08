@@ -1,3 +1,27 @@
+import { initializeSelection } from "./selection.js";
+import { updateConnections } from "./connections.js"
+import { checkWord } from "../api/game_api.js"
+
+export function initializeGame() {
+
+    initializeSelection({
+        onSelectionChanged: async(selectedTiles) => {
+            
+            updateConnections(selectedTiles);
+
+            const word = getWordFromTiles(selectedTiles);
+
+            const result = await checkWord(word);
+
+            updateWordDisplay(word);
+        }
+    })
+}
+
+const GAME_SESSION = gameContainer.dataset.gameSesssion
+const GAME_SESSION_ID = Number(gameContainer.dataset.gameSessionId)
+
+
 console.log("JAVASCRIPT FILE LOADED")
 
 const gameContainer = document.getElementById("game-container");
@@ -9,7 +33,6 @@ const swapButtonElement = document.getElementById("swap-button");
 
 const wordInputElement = document.getElementById("word-input");
 
-const GAME_SESSION_ID = Number(gameContainer.dataset.gameSessionId)
 
 let selectedBoardTile = null;
 boardElement.addEventListener("click", (event) => {
@@ -95,7 +118,7 @@ wordInputElement.addEventListener("input", () => {
 
     timeout = setTimeout(() => {
         searchWord(wordInputElement.value);
-    }, 150);
+    }, 50);
 })
 
 wordInputElement.addEventListener("keydown", (event) => {

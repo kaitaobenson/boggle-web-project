@@ -1,18 +1,52 @@
 from pathlib import Path
+from dataclasses import dataclass
+import json
 
-# Word and frequency lists are from https://github.com/BartMassey/wordlists/tree/main
-# Using Enable2k word list 
+WORD_DATA_FILE = Path(__file__).parent / "word_data.json"
 
-WORDS_FILE = Path(__file__).parent / "word_list.txt"
+# --- Scoring settings ---
+MIN_WORD_LENGTH: int = 4
+RARITY_BONUSES: dict = {
+    "Common" : 0,
+    "Uncommon" : 1,
+    "Rare" : 2,
+    "Ultra Rare" : 3,
+}
+
+@dataclass
+class DictionaryQueryResult:
+    word: str
+    valid: bool
+    rarity: str
+    score: int
+
 
 class Dictionary:
-    words: set[str] = set()
+    words: dict[str, str] = {}
 
     @classmethod
     def load(cls):
-        with open(WORDS_FILE, "r") as file:
-            cls.words = {word.strip().lower() for word in file}
+        with open(WORD_DATA_FILE, "r") as file:
+            cls.words = json.load(file)
 
     @classmethod
-    def is_valid(cls, word: str) -> bool:
-        return word.strip().lower() in cls.words
+    def query_word(cls, word: str) -> bool:
+        word = word.strip().lower()
+
+        if len(word) < MIN_WORD_LENGTH:
+            return DictionaryQueryResult(word, False, "", 0)
+
+        rarity: str = cls.words.get(word)
+
+        if rarity is None:
+            # Word does not exist
+            return DictionaryQueryResult(word, False, "", 0)
+
+        score: int = (
+            (len(word) - MIN_WORD_LENGTH + 1) + 
+            (RARITY_BONUSES[rarity])
+        )
+
+        return DictionaryQueryResult(
+            word, True, rarity, score
+        )

@@ -56,3 +56,11 @@ body {
 .game-tile.highlighted {
     background: #FF0000
 }
+
+.line {
+  position: absolute;
+  height: 2px;
+  background-color: aqua;
+  margin: 0px;
+  z-index: -1;
+}

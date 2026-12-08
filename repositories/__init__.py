@@ -1,2 +1,3 @@
-from repositories.game import GameRepository
-from repositories.user import UserRepository
+from repositories.daily_game_repository import DailyGameRepository
+from repositories.user_repository import UserRepository
+from repositories.game_session_repository import GameSessionRepository

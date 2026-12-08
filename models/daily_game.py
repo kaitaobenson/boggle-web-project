@@ -4,8 +4,8 @@ from datetime import date
 
 from models.base import Base
 
-class Game(Base):
-    __tablename__ = "games"
+class DailyGame(Base):
+    __tablename__ = "daily_games"
 
     id: Mapped[int] = Column(Integer, primary_key=True)
     date: Mapped[date] = Column(
@@ -15,5 +15,11 @@ class Game(Base):
         unique=True
     )
 
-    board_data: Mapped[list] = Column(JSON, nullable=False)
-    swap_pool_data: Mapped[list] = Column(JSON, nullable=False)
+    board_size: Mapped[int] = Column(Integer, nullable=False)
+    board: Mapped[list] = Column(JSON, nullable=False)
+    swap_pool: Mapped[list] = Column(JSON, nullable=False)
+
+    game_sessions = relationship(
+        "GameSession",
+        back_populates="daily_game"
+    )
