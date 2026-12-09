@@ -1,6 +1,6 @@
-import { initializeSelection } from "./selection.js";
-import { updateConnections } from "./connections.js"
-import { checkWord } from "../api/game_api.js"
+import { initializeSelection } from "./game_components/selection.js";
+import { updateConnections } from "./game_components/connections.js"
+import { checkWord } from "./api/game_api.js"
 
 export function initializeGame() {
 
