@@ -1,7 +1,8 @@
 // Manage the swap phase at the beginning of the game
-// Includes selecting tiles and pressing swap button
+// Includes selecting tiles, rendering the swap pool and pressing the swap button
 
 import { boardElement, updateBoard} from "./board.js";
+import { makeSwap } from "../api/game_api.js";
 
 const swapPoolElement = document.getElementById("swap-pool");
 const swapsRemainingElement = document.getElementById("swaps-remaining");
@@ -12,54 +13,30 @@ let isInSwapPhase = false;
 let selectedBoardTile = null;
 let selectedSwapTile = null;
 
-export function startSwapPhase(gameSessionId, initialPool, swapsRemaining, onPhaseEndCallback) {
+// Callbacks
+let onPhaseEnd = null;
+
+export function startSwapPhase(gameSessionId, initialPool, swapsRemaining, onPhaseEnd) {
     isInSwapPhase = true;
+    this.onPhaseEnd = onPhaseEnd;
 
-    boardElement.addEventListener("click", (event) => handleBoardClicked)
+    // TODO: Show the swap elements
+    updateSwapPool(initialPool);
+    updateSwapsRemaining(swapsRemaining);
 
-    swapPoolElement.addEventListener("click", (event) => handleSwapPoolClicked)
-
-    swapButtonElement.addEventListener("click", async() => {
-    if (!selectedBoardTile || !selectedSwapTile) {
-        return;
-    }
-
-    const response = await fetch("/make-swap", {
-        method: "POST",
-        headers: {
-            "Content-Type" : "application/json"
-        },
-        body: JSON.stringify({
-            game_session_id: GAME_SESSION_ID,
-            x: Number(selectedBoardTile.dataset.x),
-            y: Number(selectedBoardTile.dataset.y),
-            pool_index: Number(selectedSwapTile.dataset.index)
-        })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        alert(result.error);
-        return;
-    }
-    
-    // update board and swap pool
-    updateBoard(result.board);
-    updateSwapPool(result.swap_pool);
-    updateSwapsRemaining(result.swaps_remaining);
-
-    selectedBoardTile = null;
-    selectedSwapTile = null;
-})
-
-
+    boardElement.addEventListener("click", handleBoardClicked);
+    swapPoolElement.addEventListener("click", handleSwapPoolClicked);
+    swapButtonElement.addEventListener("click", handleSwapExecute);
 }
 
 export function endSwapPhase() {
     isInSwapPhase = false;
 
+    // TODO: Hide the swap elements
 
+    boardElement.removeEventListener("click", handleBoardClicked);
+    swapPoolElement.removeEventListener("click", handleSwapPoolClicked);
+    swapButtonElement.removeEventListener("click", handleSwapExecute);
 }
 
 async function handleBoardClicked(event) {
@@ -83,7 +60,7 @@ async function handleBoardClicked(event) {
 }
 
 async function handleSwapPoolClicked(event) {
-const tile = event.target.closest(".game-tile");
+    const tile = event.target.closest(".game-tile");
     if (!tile) { return; }
 
     // Remove previously selected tile
@@ -101,7 +78,30 @@ const tile = event.target.closest(".game-tile");
     selectedSwapTile.classList.add("selected");
 }
 
+async function handleSwapExecute() {
+    if (!selectedBoardTile || !selectedSwapTile) {
+        return;
+    }
 
+    const response = makeSwap(
+        selectedBoardTile.dataset.x, selectedBoardTile.dataset.y,
+        selectedSwapTile.dataset.index
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+    
+    // Update board and swap pool
+    updateBoard(result.board);
+    updateSwapPool(result.swap_pool);
+    updateSwapsRemaining(result.swaps_remaining);
+
+    deselectAll();
+}
 
 function updateSwapPool(newSwapPool) {
     swapPoolElement.replaceChildren();
@@ -119,3 +119,12 @@ function updateSwapsRemaining(newSwapsRemaining) {
     swapsRemainingElement.textContent = newSwapsRemaining;
 }
 
+function deselectAll() {
+    selectedBoardTile = null;
+    selectedSwapTile = null;
+
+    selectedElements = document.querySelectorAll(`.game-tile.selected`);
+    selectedElements.forEach((element) => {
+        element.classList.remove("selected");
+    });
+}

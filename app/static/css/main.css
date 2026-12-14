@@ -57,10 +57,16 @@ body {
     background: #FF0000
 }
 
+.line_container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
 .line {
-  position: absolute;
-  height: 2px;
-  background-color: aqua;
-  margin: 0px;
-  z-index: -1;
+    position: absolute;
+    height: 4px;
+    background-color: blue;
+    transform-origin: left center;
+    border-radius: 2px;
 }

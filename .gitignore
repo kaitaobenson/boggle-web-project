@@ -1,5 +1,8 @@
 .DS_Store
 
+# Config
+.env
+
 # Python
 .venv/
 __pycache__/

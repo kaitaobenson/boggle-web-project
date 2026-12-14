@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from models import DailyGame, GameSession
+from app.models import DailyGame, GameSession
 from copy import deepcopy
 
 class GameSessionRepository:
@@ -37,6 +37,6 @@ class GameSessionRepository:
             "current_board": game_session.current_board,
             "current_swap_pool": game_session.current_swap_pool,
             "swaps_used": game_session.swaps_used,
-            "status": game_session.status,
+            "phase": game_session.phase,
             "current_score": game_session.current_score
         }

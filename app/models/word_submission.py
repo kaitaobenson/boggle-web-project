@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
 from sqlalchemy.orm import relationship, Mapped
-from models.base import Base
+
+from app.models import Base
 
 class WordSubmission(Base):
     __tablename__ = "word_submissions"

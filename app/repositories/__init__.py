@@ -1,3 +1,3 @@
-from repositories.daily_game_repository import DailyGameRepository
-from repositories.user_repository import UserRepository
-from repositories.game_session_repository import GameSessionRepository
+from .daily_game_repository import DailyGameRepository
+from .user_repository import UserRepository
+from .game_session_repository import GameSessionRepository

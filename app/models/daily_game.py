@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, JSON, Date
 from sqlalchemy.orm import relationship, Mapped
 from datetime import date
 
-from models.base import Base
+from app.models import Base
 
 class DailyGame(Base):
     __tablename__ = "daily_games"

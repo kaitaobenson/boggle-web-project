@@ -1,11 +1,11 @@
-from flask import Flask
+from flask import Flask, session
 from config import Config
-from models.base import Base
-from database.connection import engine, SessionLocal
-from game_logic.dictionary import Dictionary
+from app.models import Base
+from app.database.connection import engine, SessionLocal
+from app.game_logic.dictionary import Dictionary
 
 # Import routes
-from routes import game_blueprint, auth_blueprint, main_blueprint
+from app.routes import game_blueprint, auth_blueprint, main_blueprint
 
 def create_app(config_class=Config):
     # Flask app
@@ -21,6 +21,11 @@ def create_app(config_class=Config):
     app.register_blueprint(game_blueprint)
     app.register_blueprint(auth_blueprint)
     app.register_blueprint(main_blueprint)
+
+    @app.before_request
+    def set_default_user():
+        if "user_id" not in session:
+            session["user_id"] = 1
     
     # Load the dictionary
     Dictionary.load()

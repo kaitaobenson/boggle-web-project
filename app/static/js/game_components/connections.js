@@ -1,69 +1,98 @@
-// Show connections on the board visually
+// Show word connections on the board visually
 
+import { getTileCenterPosition } from "./board";
+
+const lineContainer = document.getElementById("line-container");
 let lines = []; // list of line html elements
 
-export function updateConnections(path) {
-    const lineCount = path.length - 1;
+// --- Public functions ---
 
-    removeLinesToLength(lineCount);
+export function renderPath(path) {
+    updateHighlightsForPath(path);
+    updateLinesForPath(path);
+}
 
-    for (i = 0; i < lineCount; i++) {
-        const tile1 = getTileCenter(path[i]);
-        const tile2 = getTileCenter(path[i + 1]);
+export function clearPath() {
+    clearHighlights();
+    clearLines();
+}
 
-        const lineData = new LineData(
-            tile1.x, tile1.y, tile2.x, tile2.y
-        );
 
-        if (i >= lines.length) {
-            addLine(lineData);
-        } else {
-            updateLine(i, lineData);
+// --- Tile highlights ---
+
+function updateHighlights(path) {
+    for (const [x, y] of path) {
+        const tile = document.querySelector(
+            `.game-tile[data-x="${x}"][data-y="${y}"]`
+        )
+        
+        if (tile) {
+            tile.classList.add("highlighted");
         }
     }
-
 }
 
-class LineData {
-    constructor(x1, y1, x2, y2) {
-        this.x1 = x1;
-        this.y1 = y1;
-        this.x2 = x2;
-        this.y2 = y2;
+function clearHighlights() {
+    document.querySelectorAll(".highlighted")
+    .forEach(tile => tile.classList.remove("highlighted"));
+}
+
+
+// --- Line management ---
+
+function updateConnections(path) {
+    const lineCount = path.length - 1;
+
+    resizeLines(lineCount);
+
+    for (let i = 0; i < lineCount; i++) {
+        const start = getPosition(path[i]);
+        const end = getPosition(path[i + 1]);
+
+        updateLine(lines[i], start, end);
     }
 }
 
-function addLine(lineData) {
-    const newLine = document.createElement("div");
-
-    newLine.className = "line";
-    newLine.id = `line-${lines.length}`;
-    lines.push(newLine);
-   
-    document.querySelector(".line_container").appendChild(newLine);
-    updateLine(lines.length - 1, lineData);
+function getPosition([x, y]) {
+    return getTileCenterPosition(x, y, lineContainer);
 }
 
-function removeLinesToLength(len) {
+function resizeLines(len) {
+    while (lines.length < len) {
+        const line = createLine();
+        lines.push(line);
+        lineContainer.appendChild(line)
+    }
+
     while (lines.length > len) {
         const line = lines.pop();
         line.remove();
     }
 }
 
-function updateLine(id, lineData) {
-    const line = lines[id];
+function clearConnections() {
+    resizeLines(0);
+}
+
+// --- Individual line rendering ---
+
+function createLine() {
+    const newLine = document.createElement("div");
+    newLine.className = "line";
+
+    return newLine;
+}
+
+function updateLine(line, start, end) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+
+    const distance = Math.sqrt(dx ** 2 + dy ** 2);
    
-    let distance = Math.sqrt(
-        (lineData.x2 - lineData.x1) ** 2 +
-        (lineData.y2 - lineData.y1) ** 2
-    );
+    const angle = Math.atan2(dy, dx);
    
-    let angle = Math.atan2(
-        (lineData.y2 - lineData.y1), (lineData.x2 - lineData.x1)
-    );
-   
-    line.style.setProperty("transform", `rotate(${angle}rad)`);
-    line.style.setProperty("transform-origin", `top ${x1}px left ${y1}px`);
-    line.style.setProperty("length", `${distance}px`);
+    line.style.width = `${distance}px`;
+    line.style.left = `${lineData.x1}px`;
+    line.style.top = `${lineData.y1}px`;
+    line.style.transform = `rotate(${angle}rad)`;    
 }

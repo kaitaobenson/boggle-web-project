@@ -191,21 +191,3 @@ function updateSwapsRemaining(newSwapsRemaining) {
     swapsRemainingElement.textContent = newSwapsRemaining;
 }
 
-function clearHighlights() {
-    document.querySelectorAll(".highlighted")
-    .forEach(tile => tile.classList.remove("highlighted"));
-}
-
-function highlightPath(path) {
-    console.log("HIGHLIGHT PATH CALLED");
-    console.log("PATH: ", path);
-    for (const [x, y] of path) {
-        const tile = document.querySelector(
-            `.game-tile[data-x="${x}"][data-y="${y}"]`
-        )
-        
-        if (tile) {
-            tile.classList.add("highlighted");
-        }
-    }
-}

@@ -34,12 +34,18 @@ export function getTileData(x, y) {
     return boardData[y][x];
 }
 
-export function getTileCenterPosition(x, y) {
+export function getTileCenterPosition(x, y, relativeTo = null) {
     const tile = getTileElement(x, y);
     const rect = tile.getBoundingClientRect();
 
-    const centerX = rect.left + (rect.width / 2);
-    const centerY = rect.top + (rect.height / 2);
+    let xPos = rect.left + (rect.width / 2);
+    let yPos = rect.top + (rect.height / 2);
 
-    return {x: centerX, y: centerY};
+    if (relativeTo) {
+        const containerRect = relativeTo.getBoundingClientRect();
+        xPos -= containerRect.left;
+        yPos -= containerRect.top;
+    }
+
+    return {x: xPos, y: yPos};
 }

@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
-from models import GameSession, DailyGame
-from repositories.user_repository import *
+from app.models import GameSession, DailyGame
+from app.game_logic import Board
+
 from datetime import datetime, date
-from game_logic import Board
 from copy import deepcopy
 
 class DailyGameRepository:

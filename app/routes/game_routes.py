@@ -1,16 +1,11 @@
-from flask import Blueprint, render_template
-from database.connection import SessionLocal
-from flask import Flask, render_template, request, jsonify, session, redirect, url_for
+from flask import Blueprint, render_template, request, jsonify, session
 
-from database.connection import engine, SessionLocal
+from app.database.connection import SessionLocal
 
-from game_logic import Board, Dictionary, DictionaryQueryResult
+from app.game_logic import Board, Dictionary, DictionaryQueryResult
 
-from models import *
-from models.base import Base
-
-from copy import deepcopy
-from repositories import UserRepository, DailyGameRepository, GameSessionRepository
+from app.models import DailyGame, GameSession, GamePhase, GameError, GameSessionNotFoundError, InvalidGamePhaseError, WordSubmissionResult
+from app.repositories import DailyGameRepository, GameSessionRepository
 
 
 game_blueprint = Blueprint(
@@ -19,6 +14,27 @@ game_blueprint = Blueprint(
     static_folder="static", 
     template_folder="templates"
 )
+
+# --- Helper functions ---
+def get_valid_game_session(db_session, game_session_id: int, required_game_phase: GamePhase | None):
+    game_session: GameSession = GameSessionRepository.get_game_session(
+        db_session, game_session_id
+    )
+
+    # Make sure session exists
+    if not game_session:
+        return None, (jsonify({"error" : "Game session not found"}), 404)
+
+    # It must belong to the logged-in user
+    if game_session.user_id != session["user_id"]:
+        return None, (jsonify({"error" : "Unauthorized"}), 403)
+
+    # Specific game phase
+    if required_game_phase and game_session.phase != required_game_phase:
+        return None, (jsonify({"error" : "Invalid game phase"}), 400)
+
+    return game_session, (None)
+
 
 
 @game_blueprint.route("/game", methods=["GET"])
@@ -48,19 +64,12 @@ def make_swap():
     pool_index = data.get("pool_index")
 
     with SessionLocal() as db_session:
-        game_session: GameSession = GameSessionRepository.get_game_session(
-            db_session, game_session_id
+        game_session, error = get_valid_game_session(
+            db_session, game_session_id, GamePhase.SWAP
         )
 
-        # Make sure session exists, it belongs to the logged-in user, and in the right game phase
-        if not game_session:
-            return jsonify({"error" : "Game session not found"}), 404
-        
-        if game_session.user_id != session["user_id"]:
-            return jsonify({"error" : "Unauthorized"}), 403
-
-        if game_session.status != "swap_phase":
-            return jsonify({"error" : "Swapping is not allowed in this phase"}), 400
+        if error:
+            return error
 
         # Create board object and do the swap
         board: Board = Board.from_game_session(game_session)
@@ -71,15 +80,11 @@ def make_swap():
 
         # Save the new state
         game_session.update_board(board)
+        game_session.add_to_swap_history(x, y, pool_index)
 
-        # (Weird thing so that SQLAlchemy detects the change)
-        history = game_session.swap_history.copy()
-        history.append({
-            "from" : pool_index,
-            "to_x" : x,
-            "to_y" : y
-        })
-        game_session.swap_history = history
+        # Start word phase if all swaps have been used
+        if game_session.swaps_used >= 3:
+            game_session.start_word_phase()
 
         db_session.commit()
 
@@ -95,28 +100,53 @@ def check_word():
     word: str = data.get("word")
 
     with SessionLocal() as db_session:
-        game_session: GameSession = GameSessionRepository.get_game_session(
-            db_session, game_session_id
+        game_session, error = get_valid_game_session(
+            db_session, game_session_id, GamePhase.WORDS
         )
 
-        # Make sure session exists, it belongs to the logged-in user, and in the right game phase
-        if not game_session:
-            return jsonify({"error" : "Game session not found"}), 404
-        
-        if game_session.user_id != session["user_id"]:
-            return jsonify({"error" : "Unauthorized"}), 403
-
-        if game_session.status != "word_phase":
-            return jsonify({"error" : "Entering words is not allowed in this phase"}), 400
+        if error:
+            return error
         
         # Create board object and check the word
         board: Board = Board.from_game_session(game_session)
 
         path: list[tuple] = board.find_word_path(word)
+        has_path: bool = path is not None
         
-        return jsonify({"valid" : dict_query_result.valid, "path" : path})
+        return jsonify({"has_path" : has_path, "path" : path})
 
 
 @game_blueprint.route("/submit-word", methods=["POST"])
 def submit_word():
+    data = request.get_json()
+
+    game_session_id: int = data.get("game_session_id")
+    word: str = data.get("word")
+
+    with SessionLocal() as db_session:
+        game_session, error = get_valid_game_session(
+            db_session, game_session_id, GamePhase.WORDS
+        )
+
+        if error:
+            return error
+
+        try:
+            result: WordSubmissionResult = game_session.submit_word(word)
+        except GameError as e:
+            return jsonify({"error":  str(e)}), 400
+
+        db_session.commit()
+
+        return jsonify({
+            "valid": result.valid,
+            "message": result.message,
+            "word" : result.word, 
+            "rarity": result.rarity, 
+            "score" : result.score
+        })
+
+
+@game_blueprint.route("/finish_game")
+def finish_game():
     pass
