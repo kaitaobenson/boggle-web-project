@@ -16,7 +16,7 @@ let selectedSwapTile = null;
 // Callbacks
 let onPhaseEnd = null;
 
-export function startSwapPhase(gameSessionId, initialPool, swapsRemaining, onPhaseEnd) {
+export function startSwapPhase(initialPool, swapsRemaining, onPhaseEnd) {
     isInSwapPhase = true;
     this.onPhaseEnd = onPhaseEnd;
 

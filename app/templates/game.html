@@ -2,13 +2,13 @@
 
 {% block head %}
 
-    <meta id="game-data" data-game-session="{{ game-session | tojson}}">
+    <meta id="game-data" data-game-session="{{ game_session | tojson}}">
 
 {% endblock %}
 
 {% block body %}
 
-    <a href="{{ url_for('index') }}">Back to home</a>
+    <a href="{{ url_for('main_blueprint.index') }}">Back to home</a>
 
     <p>Swaps Remaining:</p> <br>
     <p id="swaps-remaining">{{ 3 - game_session.swaps_used }}</p> <br>

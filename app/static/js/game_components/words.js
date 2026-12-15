@@ -2,14 +2,20 @@
 // Including input bar / callbacks, displaying words found
 
 import { boardElement } from "./board";
-import { submitWord } from "../api/game_api";
+import { addWordToList } from "./words_list";
+import { checkWord, submitWord } from "../api/game_api";
 
+const wordInvalidMessageElement = document.getElementById("word-invalid-message");
 const wordInputElement = document.getElementById("word-input");
 
 let isInWordPhase = false;
+// Calls when a path is updated on the board (after user input)
+let onPathFoundCallback = null;
+let debounceTimeout = null;
 
-export function startWordPhase() {
+export function startWordPhase(onPathFound) {
     isInWordPhase = true;
+    onPathFoundCallback = onPathFound;
 
     wordInputElement.addEventListener("input", handleInputChanged);
     wordInputElement.addEventListener("keydown", handleInputSubmit);
@@ -18,20 +24,29 @@ export function startWordPhase() {
 
 export function endWordPhase() {  
     isInWordPhase = false;
+    onPathFoundCallback = null;
     
     wordInputElement.removeEventListener("input", handleInputChanged);
     wordInputElement.removeEventListener("keydown", handleInputSubmit);
 }
 
+// Return the path of the input on the board
+async function handleInputChanged() {
+    clearTimeout(debounceTimeout);
 
-function handleInputChanged() {
-    let timeout;
+    const currentWord = wordInputElement.value.trim().toLowerCase();
 
-    clearTimeout(timeout);
+    if (!currentWord) {
+        //"?." makes sure it is called only if "onPathFoundCallback" is not null
+        onPathFoundCallback?.(null);
+        return;
+    }
 
-    timeout = setTimeout(() => {
-        searchWord(wordInputElement.value);
-    }, 50);
+    debounceTimeout = setTimeout(async () => {
+        if (!isInWordPhase) { return; }
+        const result = await checkWord();
+        onPathFoundCallback?.(result);
+    }, 150);
 }
 
 async function handleInputSubmit(event) {
@@ -49,19 +64,15 @@ async function handleInputSubmit(event) {
         return;
     }
 
-    if (!result.isWordValid) {
-        displayWordInvalid(word, result.invalidReason);
+    if (!result.valid) {
+        displayWordInvalid(word, result.message);
         return;
     }
 
-    addToWordsFound(word, result.points, result.rarity);
-
+    addWordToList(word, result.rarity, result.score);
 }
 
-function displayWordInvalid(word, invalidReason) {
-
+function displayWordInvalid(word, message) {
+    wordInvalidMessageElement.textContent = message;
 }
 
-function addToWordsFound(word, points, rarity) {
-    
-}

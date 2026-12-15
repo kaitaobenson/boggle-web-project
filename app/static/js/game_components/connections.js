@@ -8,13 +8,13 @@ let lines = []; // list of line html elements
 // --- Public functions ---
 
 export function renderPath(path) {
-    updateHighlightsForPath(path);
-    updateLinesForPath(path);
+    updateHighlights(path);
+    updateConnections(path);
 }
 
 export function clearPath() {
     clearHighlights();
-    clearLines();
+    clearConnections();
 }
 
 
@@ -92,7 +92,7 @@ function updateLine(line, start, end) {
     const angle = Math.atan2(dy, dx);
    
     line.style.width = `${distance}px`;
-    line.style.left = `${lineData.x1}px`;
-    line.style.top = `${lineData.y1}px`;
+    line.style.left = `${start.x}px`;
+    line.style.top = `${start.y}px`;
     line.style.transform = `rotate(${angle}rad)`;    
 }

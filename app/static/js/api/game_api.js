@@ -1,9 +1,11 @@
-// TODO: Not connected to backend btw (These pathes don't exist yet)
+// All API functions for interacting with backend routes 
+
+import { GAME_SESSION_ID } from "../game";
 
 // --- Swap Phase methods ---
 
 // Swap a tile on the board
-export async function makeSwap(boardX, boardY, swapIndex) {
+export async function makeSwap(x, y, poolIndex) {
     
     const response = await fetch("/make-swap", {
         method: "POST",
@@ -11,11 +13,11 @@ export async function makeSwap(boardX, boardY, swapIndex) {
         headers: {
             "Content-Type": "application/json"
         },
-
+        
         body: JSON.stringify({
-            board_x: boardX,
-            board_y: boardY, 
-            swap_index: swapIndex,
+            x: x,
+            y: y, 
+            pool_index: poolIndex,
             game_session_id: GAME_SESSION_ID 
         })
     });
@@ -30,7 +32,7 @@ export async function makeSwap(boardX, boardY, swapIndex) {
 
 // --- Word Phase methods ---
 
-// Highlight the path as the user types
+// Check the path on the board as the user types
 export async function checkWord(word) {
 
     const response = await fetch("/check-word", {

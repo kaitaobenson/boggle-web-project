@@ -1,7 +1,8 @@
 from pathlib import Path
+from copy import deepcopy
+from typing import Self
 import json
 import random
-from copy import deepcopy
 
 FREQUENCY_FILE = Path(__file__).parent / "board_creation_freq.json"
 with open(FREQUENCY_FILE, "r") as file:
@@ -37,7 +38,7 @@ class Board:
         ) [0]
 
     @classmethod
-    def generate_random_board(cls, board_size: int, swap_pool_size: int) -> Board:
+    def generate_random_board(cls, board_size: int, swap_pool_size: int) -> Self:
         if board_size <= 0:
             raise ValueError("Invalid board size")
 
@@ -55,7 +56,7 @@ class Board:
         return cls(board_size, board, swap_pool)
 
     @classmethod
-    def from_game_session(cls, game_session) -> Board:
+    def from_game_session(cls, game_session) -> Self:
         return cls(
             game_session.daily_game.board_size,
             deepcopy(game_session.current_board),
