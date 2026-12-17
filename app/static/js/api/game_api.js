@@ -1,6 +1,6 @@
 // All API functions for interacting with backend routes 
 
-import { GAME_SESSION_ID } from "../game";
+import { GAME_SESSION_ID } from "../game.js";
 
 // --- Swap Phase methods ---
 

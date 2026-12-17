@@ -68,7 +68,7 @@ class GameSession(Base):
     # --- Helper methods ---
 
     def update_board(self, board: Board) -> None:
-        self.current_board = deepcopy(board.board_data)
+        self.current_board = deepcopy(board.board)
         self.current_swap_pool = deepcopy(board.swap_pool) 
 
     def add_to_swap_history(self, x: int, y: int, swap_index: int) -> None:

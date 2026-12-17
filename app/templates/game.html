@@ -2,7 +2,8 @@
 
 {% block head %}
 
-    <meta id="game-data" data-game-session="{{ game_session | tojson}}">
+    <!-- Bug here earlier: gotta use single quotes because json dict thing uses double quotes -->
+    <meta name="game-data" data-game-session='{{ game_session | tojson }}'>
 
 {% endblock %}
 
@@ -11,10 +12,10 @@
     <a href="{{ url_for('main_blueprint.index') }}">Back to home</a>
 
     <p>Swaps Remaining:</p> <br>
-    <p id="swaps-remaining">{{ 3 - game_session.swaps_used }}</p> <br>
+    <p id="swaps-remaining">{{ 3 - game_session.swapsUsed }}</p> <br>
 
     <div class="swap-pool" id="swap-pool">
-        {% set swap_pool = game_session.current_swap_pool %}
+        {% set swap_pool = game_session.currentSwapPool %}
         {% for i in range(swap_pool | length) %}
             <div class="game-tile" data-index="{{ i }}">
                 {{ swap_pool[i] }}
@@ -23,7 +24,7 @@
     </div>
 
     <div class="game-board" id="game-board"> 
-        {% set board = game_session.current_board %}
+        {% set board = game_session.currentBoard %}
         {% for y in range(board | length) %}
             {% for x in range(board[y] | length) %}
                 <div class="game-tile" data-x="{{ x }}" data-y="{{ y }}">
@@ -39,6 +40,14 @@
 
     <p>Type in words...</p> <br>
     <input id="word-input" type="text">
+    <div id="word-invalid-message">Invalid Message</div>
+
+
+    <p>Word list container</p>
+    <div id="words-list-container"></div>
+    
+
+    <div id="line-container"></div>
 
 {% endblock %}
 

@@ -1,6 +1,6 @@
 // Show word connections on the board visually
 
-import { getTileCenterPosition } from "./board";
+import { getTileCenterPosition } from "./board.js";
 
 const lineContainer = document.getElementById("line-container");
 let lines = []; // list of line html elements

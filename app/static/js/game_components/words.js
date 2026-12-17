@@ -1,9 +1,9 @@
 // Handle gameplay of scoring words
 // Including input bar / callbacks, displaying words found
 
-import { boardElement } from "./board";
-import { addWordToList } from "./words_list";
-import { checkWord, submitWord } from "../api/game_api";
+import { boardElement } from "./board.js";
+import { addWordToList } from "./words_list.js";
+import { checkWord, submitWord } from "../api/game_api.js";
 
 const wordInvalidMessageElement = document.getElementById("word-invalid-message");
 const wordInputElement = document.getElementById("word-input");

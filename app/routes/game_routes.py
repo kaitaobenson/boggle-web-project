@@ -47,7 +47,7 @@ def game():
 
         # Pass as a dict so javascript can use it
         game_session_data: dict = GameSessionRepository.to_dict(game_session)
-    
+        
     return render_template(
         "game.html",
         game_session=game_session_data

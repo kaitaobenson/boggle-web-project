@@ -34,9 +34,9 @@ class GameSessionRepository:
     def to_dict(game_session: GameSession):
         return {
             "id": game_session.id,
-            "current_board": game_session.current_board,
-            "current_swap_pool": game_session.current_swap_pool,
-            "swaps_used": game_session.swaps_used,
+            "currentBoard": game_session.current_board,
+            "currentSwapPool": game_session.current_swap_pool,
+            "swapsUsed": game_session.swaps_used,
             "phase": game_session.phase,
-            "current_score": game_session.current_score
+            "currentScore": game_session.current_score
         }

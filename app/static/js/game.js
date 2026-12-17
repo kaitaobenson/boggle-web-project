@@ -1,12 +1,23 @@
-import { startSwapPhase, endSwapPhase } from "./game_components/swaps";
-import { startWordPhase, endWordPhase} from "./game_components/words";
-import { renderPath, clearPath } from "./game_components/connections";
+import { startSwapPhase, endSwapPhase } from "./game_components/swaps.js";
+import { startWordPhase, endWordPhase} from "./game_components/words.js";
+import { renderPath, clearPath } from "./game_components/connections.js";
 
-export const GAME_SESSION = gameContainer.dataset.gameSession;
-export const GAME_SESSION_ID = Number(gameContainer.dataset.gameSession.id);
+console.log("JAVASCRIPT LOADED");
+
+const GAME_SESSION_ELEMENT = document.querySelector('meta[name="game-data"]');
+
+console.log(GAME_SESSION_ELEMENT.dataset.gameSession);
+
+export const GAME_SESSION = JSON.parse(
+    GAME_SESSION_ELEMENT?.dataset.gameSession ?? "null"
+);
+
+
+export const GAME_SESSION_ID = Number(GAME_SESSION?.id);
 
 export function initializeGame() {
-    startSwapPhase(GAME_SESSION.swapPool, GAME_SESSION.swapsRemaining, onSwapPhaseEnd);
+    // TODO ; clean up majic numers
+    startSwapPhase(GAME_SESSION.currentSwapPool, 3 - GAME_SESSION.swapsUsed, onSwapPhaseEnd);
 }
 
 function onSwapPhaseEnd() {

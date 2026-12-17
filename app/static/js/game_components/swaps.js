@@ -14,11 +14,11 @@ let selectedBoardTile = null;
 let selectedSwapTile = null;
 
 // Callbacks
-let onPhaseEnd = null;
+let onPhaseEndCallback = null;
 
 export function startSwapPhase(initialPool, swapsRemaining, onPhaseEnd) {
     isInSwapPhase = true;
-    this.onPhaseEnd = onPhaseEnd;
+    onPhaseEndCallback = onPhaseEnd;
 
     // TODO: Show the swap elements
     updateSwapPool(initialPool);
@@ -84,11 +84,12 @@ async function handleSwapExecute() {
     }
 
     const response = makeSwap(
-        selectedBoardTile.dataset.x, selectedBoardTile.dataset.y,
-        selectedSwapTile.dataset.index
+        Number(selectedBoardTile.dataset.x), 
+        Number(selectedBoardTile.dataset.y),
+        Number(selectedSwapTile.dataset.index)
     );
 
-    const result = await response.json();
+    const result = await response;
 
     if (!response.ok) {
         alert(result.error);
