@@ -14,7 +14,8 @@ class WordSubmission(Base):
     )
 
     word: Mapped[str] = Column(String, nullable=False)
-    points: Mapped[int] = Column(Integer, default=0)
+    rarity: Mapped[str] = Column(String, nullable=False)
+    score: Mapped[int] = Column(Integer, default=0)
     is_valid: Mapped[bool] = Column(Boolean, nullable=False)
 
     game_session = relationship(

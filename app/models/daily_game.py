@@ -1,3 +1,6 @@
+# Should be all the information needed to start a game 
+# and create a GameSession
+
 from sqlalchemy import Column, Integer, JSON, Date
 from sqlalchemy.orm import relationship, Mapped
 from datetime import date
@@ -8,7 +11,7 @@ class DailyGame(Base):
     __tablename__ = "daily_games"
 
     id: Mapped[int] = Column(Integer, primary_key=True)
-    date: Mapped[date] = Column(
+    game_date: Mapped[date] = Column(
         Date,
         default=lambda: date.today(),
         nullable=False,
@@ -17,7 +20,9 @@ class DailyGame(Base):
 
     board_size: Mapped[int] = Column(Integer, nullable=False)
     board: Mapped[list] = Column(JSON, nullable=False)
+
     swap_pool: Mapped[list] = Column(JSON, nullable=False)
+    swaps_allowed: Mapped[int] = Column(Integer, nullable=False)
 
     game_sessions = relationship(
         "GameSession",

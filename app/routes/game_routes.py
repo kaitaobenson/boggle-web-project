@@ -44,14 +44,11 @@ def game():
         game_session: GameSession = GameSessionRepository.get_or_create_game_session(
             db_session, session["user_id"], daily_game
         )
-
-        # Pass as a dict so javascript can use it
-        game_session_data: dict = GameSessionRepository.to_dict(game_session)
         
-    return render_template(
-        "game.html",
-        game_session=game_session_data
-    )
+        return render_template(
+            "game.html",
+            game_session=game_session.to_dict()
+        )
 
 
 @game_blueprint.route("/make-swap", methods=["POST"])
@@ -89,7 +86,7 @@ def make_swap():
         db_session.commit()
 
         # Return new state
-        return GameSessionRepository.to_dict(game_session)
+        return game_session.to_dict()
 
 
 @game_blueprint.route("/check-word", methods=["POST"])

@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, JSON, UniqueConstraint
+from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy.orm import relationship, Mapped
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -43,10 +44,16 @@ class GameSession(Base):
         nullable=False
     )
 
-    current_board: Mapped[list[list[str]]] = Column(JSON, nullable=False)
-    current_swap_pool: Mapped[list[str]] = Column(JSON, nullable=False)
+    # These are going to be updated based on what the user does through the game
+    # Hence "current_"
+    current_board: Mapped[list[list[str]]] = Column(
+        MutableList.as_mutable(JSON), nullable=False
+    )
+    current_swap_pool: Mapped[list[str]] = Column(
+        MutableList.as_mutable(JSON), nullable=False
+    )
 
-    # "swap_phase" or "words_phase" or "finished"
+    # "swap_phase" or "word_phase" or "finished" using enum
     phase: Mapped[str] = Column(String, nullable=False, default=GamePhase.SWAP) 
 
     swaps_used: Mapped[int] = Column(Integer, nullable=False, default=0)
@@ -67,6 +74,10 @@ class GameSession(Base):
 
     # --- Helper methods ---
 
+    @property
+    def swaps_remaining(self) -> int:
+        return self.daily_game.swaps_allowed - self.swaps_used
+
     def update_board(self, board: Board) -> None:
         self.current_board = deepcopy(board.board)
         self.current_swap_pool = deepcopy(board.swap_pool) 
@@ -75,10 +86,8 @@ class GameSession(Base):
         if self.phase != GamePhase.SWAP:
             raise InvalidGamePhaseError()
 
-        # Do this so that sqlalchemy detects the change
-        history = self.swap_history.copy()
-        history.append({"x" : x, "y" : y, "swap_index" : swap_index})
-        self.swap_history = history
+        self.swap_history.append({"x" : x, "y" : y, "swap_index" : swap_index})
+
 
     def submit_word(self, word: str) -> WordSubmissionResult:
         if self.phase != GamePhase.WORDS:
@@ -139,3 +148,24 @@ class GameSession(Base):
             raise InvalidGamePhaseError()
 
         self.phase = GamePhase.FINISHED
+    
+    # --- For passing to front end JS ---
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "currentBoard": self.current_board,
+            "currentSwapPool": self.current_swap_pool,
+            "swapsUsed": self.swaps_used,
+            "swapsRemaining": self.swaps_remaining,
+            "swapsAllowed": self.daily_game.swaps_allowed,
+            "phase": self.phase,
+            "currentScore": self.current_score,
+            "wordSubmissions": [
+                {
+                    "word": sub.word,
+                    "rarity": sub.rarity,
+                    "score": sub.score
+                }
+                for sub in self.word_submissions
+            ]
+        }

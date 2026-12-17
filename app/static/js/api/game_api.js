@@ -22,11 +22,13 @@ export async function makeSwap(x, y, poolIndex) {
         })
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Swap failed");
+        throw new Error(data.error || "Swap failed");
     }
     
-    return response.json();
+    return data;
 }
 
 
@@ -48,11 +50,13 @@ export async function checkWord(word) {
         })
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Word check failed");
+        throw new Error(data.error || "Word check failed");
     }
 
-    return response.json();
+    return data;
 }
 
 // Submit a word and check if it's valid
@@ -71,9 +75,11 @@ export async function submitWord(word) {
         })
     });
 
+    const data = await response.json()
+
     if (!response.ok) {
-        throw new Error("Word submission failed");
+        throw new Error(data.error || "Word submission failed");
     }
 
-    return response.json();
+    return data;
 }

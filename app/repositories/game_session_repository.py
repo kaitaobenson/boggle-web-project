@@ -29,14 +29,3 @@ class GameSessionRepository:
     @staticmethod
     def get_game_session(session: Session, game_session_id: int) -> GameSession:
         return session.get(GameSession, game_session_id)
-
-    @staticmethod
-    def to_dict(game_session: GameSession):
-        return {
-            "id": game_session.id,
-            "currentBoard": game_session.current_board,
-            "currentSwapPool": game_session.current_swap_pool,
-            "swapsUsed": game_session.swaps_used,
-            "phase": game_session.phase,
-            "currentScore": game_session.current_score
-        }

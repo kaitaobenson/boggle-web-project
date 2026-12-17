@@ -1,3 +1,4 @@
+import { initialize } from "./game_components/board.js";
 import { startSwapPhase, endSwapPhase } from "./game_components/swaps.js";
 import { startWordPhase, endWordPhase} from "./game_components/words.js";
 import { renderPath, clearPath } from "./game_components/connections.js";
@@ -17,6 +18,7 @@ export const GAME_SESSION_ID = Number(GAME_SESSION?.id);
 
 export function initializeGame() {
     // TODO ; clean up majic numers
+    initialize(GAME_SESSION.currentBoard);
     startSwapPhase(GAME_SESSION.currentSwapPool, 3 - GAME_SESSION.swapsUsed, onSwapPhaseEnd);
 }
 

@@ -12,7 +12,7 @@ class DailyGameRepository:
     def get_or_create_daily_game(session: Session) -> DailyGame:
         today = date.today()
 
-        daily_game = session.query(DailyGame).filter(DailyGame.date == today).first()
+        daily_game = session.query(DailyGame).filter(DailyGame.game_date == today).first()
 
         if daily_game:
             return daily_game
@@ -21,8 +21,9 @@ class DailyGameRepository:
         daily_game = DailyGame(
             board_size=5,
             board=board.board,
+            swaps_allowed=3,
             swap_pool=board.swap_pool,
-            date=today
+            game_date=today
         )
         session.add(daily_game)
         session.commit()

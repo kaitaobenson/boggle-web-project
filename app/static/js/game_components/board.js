@@ -2,7 +2,7 @@
 // Provide methods to access tile elements, tile values, tile coordinates
 
 export const boardElement = document.getElementById("game-board");
-const boardData = [];
+let boardData = [];
 
 
 export function initialize(initialBoardData) {

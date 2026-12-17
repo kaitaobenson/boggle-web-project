@@ -83,23 +83,16 @@ async function handleSwapExecute() {
         return;
     }
 
-    const response = makeSwap(
+    const result = await makeSwap(
         Number(selectedBoardTile.dataset.x), 
         Number(selectedBoardTile.dataset.y),
         Number(selectedSwapTile.dataset.index)
     );
-
-    const result = await response;
-
-    if (!response.ok) {
-        alert(result.error);
-        return;
-    }
     
     // Update board and swap pool
-    updateBoard(result.board);
-    updateSwapPool(result.swap_pool);
-    updateSwapsRemaining(result.swaps_remaining);
+    updateBoard(result.currentBoard);
+    updateSwapPool(result.currentSwapPool);
+    updateSwapsRemaining(result.swapsUsed);
 
     deselectAll();
 }
@@ -124,7 +117,7 @@ function deselectAll() {
     selectedBoardTile = null;
     selectedSwapTile = null;
 
-    selectedElements = document.querySelectorAll(`.game-tile.selected`);
+    const selectedElements = document.querySelectorAll(`.game-tile.selected`);
     selectedElements.forEach((element) => {
         element.classList.remove("selected");
     });
